@@ -1,0 +1,41 @@
+import{betterAuth}from"better-auth";
+import Database from"better-sqlite3";
+import dotenv from"dotenv";
+import{admin,organization}from"better-auth/plugins";
+
+dotenv.config();
+
+export const auth=betterAuth({
+ database:new Database("./zenvy-auth.db"),
+ baseURL:process.env.BETTER_AUTH_URL,
+ secret:process.env.BETTER_AUTH_SECRET,
+ trustedOrigins:[
+  "https://mediumvioletred-cormorant-558736.hostingersite.com",
+  "https://admin.zenvysupport.com"
+ ],
+ emailAndPassword:{
+  enabled:true,
+  disableSignUp:true
+ },
+ socialProviders:{
+  google:{
+   clientId:process.env.GOOGLE_CLIENT_ID,
+   clientSecret:process.env.GOOGLE_CLIENT_SECRET,
+   disableImplicitSignUp:true
+  }
+ },
+ plugins:[
+  admin({
+   defaultRole:"user",
+   adminRoles:["superadmin","support","billing_ops","onboarding","read_only"],
+   impersonationSessionDuration:900
+  }),
+  organization({
+   allowUserToCreateOrganization:false,
+   teams:{
+    enabled:true,
+    defaultTeam:{enabled:false}
+   }
+  })
+ ]
+});
